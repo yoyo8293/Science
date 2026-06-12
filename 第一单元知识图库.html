@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>四年级科学·植物生长大挑战 | 知识问答游戏</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(145deg, #fdf8ed 0%, #fef3e0 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Noto Sans', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+            padding: 30px 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 游戏主卡片 */
+        .game-container {
+            max-width: 900px;
+            width: 100%;
+            background: #fffef7;
+            border-radius: 64px 48px 64px 48px;
+            box-shadow: 0 25px 45px rgba(160, 110, 50, 0.15), 0 8px 18px rgba(0,0,0,0.05);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* 顶部栏：得分+倒计时+进度 */
+        .game-header {
+            background: #fce9c4;
+            padding: 20px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 2px solid #ffdd9a;
+        }
+
+        .score-box, .timer-box, .q-counter {
+            background: #ffffffcc;
+            backdrop-filter: blur(2px);
+            padding: 8px 18px;
+            border-radius: 60px;
+            font-weight: bold;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .score-box span, .timer-box span, .q-counter span {
+            color: #b45f2b;
+            font-size: 0.9rem;
+            margin-right: 8px;
+        }
+
+        .score-box .score-value, .timer-box .timer-value, .q-counter .q-value {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #aa6f3c;
+            line-height: 1;
+        }
+
+        .timer-box.warning .timer-value {
+            color: #e67e22;
+            text-shadow: 0 0 3px #ffd966;
+        }
+
+        /* 主内容区 */
+        .quiz-main {
+            padding: 30px 32px 40px;
+        }
+
+        .question-text {
+            font-size: 1.68rem;
+            font-weight: 600;
+            color: #5e3a1c;
+            background: #fff4e6;
+            padding: 20px 24px;
+            border-radius: 48px;
+            margin-bottom: 28px;
+            line-height: 1.4;
+            border-left: 8px solid #f7b05e;
+            box-shadow: 0 4px 10px #f0e0c8;
+        }
+
+        /* 选择题选项区域 */
+        .options-area {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .option-item {
+            background: #fef9ef;
+            border: 2px solid #ffe2b5;
+            border-radius: 100px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-item:hover {
+            background: #fff0dd;
+            border-color: #f7b05e;
+            transform: scale(0.99);
+        }
+        .option-radio {
+            width: 24px;
+            height: 24px;
+            accent-color: #e68a2e;
+            margin-right: 18px;
+            cursor: pointer;
+        }
+        .option-label {
+            font-size: 1.1rem;
+            color: #684f2c;
+            font-weight: 500;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        /* 填空题区域 */
+        .fill-area {
+            background: #fef9ef;
+            border-radius: 48px;
+            padding: 20px 25px;
+            margin-bottom: 30px;
+            border: 2px solid #ffe2b5;
+        }
+        .fill-label {
+            font-weight: 600;
+            color: #b45f2b;
+            margin-bottom: 12px;
+            display: block;
+            font-size: 1rem;
+        }
+        .fill-input {
+            width: 100%;
+            padding: 14px 20px;
+            font-size: 1.1rem;
+            border: 2px solid #ffdbb5;
+            border-radius: 60px;
+            background: white;
+            font-family: inherit;
+            transition: 0.2s;
+            outline: none;
+        }
+        .fill-input:focus {
+            border-color: #f7a341;
+            box-shadow: 0 0 0 3px #ffddb0;
+        }
+
+        /* 按钮区 */
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: 10px;
+        }
+        .btn {
+            background: #f7e1bc;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #7b4a2a;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1;
+            text-align: center;
+            font-family: inherit;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .btn-primary {
+            background: #f5bc70;
+            color: #442d18;
+            box-shadow: 0 4px 0 #c17d3a;
+        }
+        .btn-primary:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #c17d3a;
+        }
+        .btn-secondary {
+            background: #eedbba;
+            color: #6a4a28;
+        }
+        .btn-secondary:active {
+            background: #e9d0a6;
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            transform: none;
+            cursor: not-allowed;
+        }
+
+        /* 结果区域 (游戏结束后显示) */
+        .result-area {
+            background: #fffdf5;
+            padding: 24px 28px;
+            border-top: 3px dashed #fad69c;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        .result-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #d18f47;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .final-score {
+            background: #fce3bc;
+            display: inline-block;
+            padding: 8px 28px;
+            border-radius: 40px;
+            margin: 0 auto 20px;
+            font-size: 1.4rem;
+            text-align: center;
+            font-weight: bold;
+        }
+        .question-review {
+            background: #fff7ec;
+            border-radius: 36px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
+            border-left: 8px solid #fbc085;
+        }
+        .review-question-text {
+            font-weight: 700;
+            color: #5a3a1c;
+            margin-bottom: 8px;
+        }
+        .review-answer {
+            font-size: 0.95rem;
+            color: #7a572e;
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+        .correct-badge {
+            color: #2b7a3e;
+            font-weight: bold;
+        }
+        .wrong-badge {
+            color: #bc4a2c;
+            font-weight: bold;
+        }
+        .restart-btn {
+            background: #e6b87e;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-top: 20px;
+            cursor: pointer;
+            display: block;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* 游戏隐藏区域切换 */
+        .gameplay-area {
+            transition: all 0.2s;
+        }
+        .hidden {
+            display: none;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 12px;
+            color: #ccaa7b;
+            background: #faf0e2;
+        }
+        @media (max-width: 600px) {
+            .quiz-main { padding: 20px; }
+            .question-text { font-size: 1.3rem; }
+            .option-label { font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameApp">
+    <div class="game-header">
+        <div class="score-box">⭐ <span>得分</span> <span class="score-value" id="scoreValue">0</span></div>
+        <div class="q-counter">📋 <span>题目</span> <span class="q-value" id="currentIndex">1</span> / <span id="totalCount">50</span></div>
+        <div class="timer-box" id="timerBox">⏱️ <span>剩余</span> <span class="timer-value" id="timerValue">20</span><span>秒</span></div>
+    </div>
+
+    <!-- 游戏进行中的区域 -->
+    <div id="gameplayArea" class="gameplay-area">
+        <div class="quiz-main">
+            <div class="question-text" id="questionText">加载中...</div>
+            <div id="dynamicInputArea"></div>
+            <div class="action-buttons">
+                <button class="btn btn-secondary" id="nextBtn">下一题 ▶</button>
+            </div>
+        </div>
+        <footer>✨ 每道题20秒倒计时，选择或填空后点击下一题自动判分 ✨</footer>
+    </div>
+
+    <!-- 游戏结束结果区域 -->
+    <div id="resultArea" class="result-area hidden">
+        <div class="result-title">🌿 植物学挑战 成绩单 🌿</div>
+        <div style="text-align:center"><span class="final-score" id="finalScoreSpan">0分</span></div>
+        <div id="reviewsList"></div>
+        <button class="restart-btn" id="restartGameBtn">🌱 重新挑战 🌱</button>
+    </div>
+</div>
+
+<script>
+    // ---------- 依据四年级科学·第一单元《植物的生长变化》精心编制 50 道题库 (选择题+填空题) ----------
+    // 格式: { type:"choice" or "fill", text:"题目", options?:[A,B,C], correct:string or array(填空匹配), explanation:"解析" }
+    // 填空题 correct 支持字符串精确匹配忽略大小写空格，同时也增加同义词容错列表，便于判分
+    
+    const QUESTIONS = [];
+    
+    // 辅助添加选择题
+    function addChoice(qText, options, correctLetter, explanation) {
+        QUESTIONS.push({ type: "choice", text: qText, options: options, correct: correctLetter, explanation: explanation });
+    }
+    // 填空题 correctAnswer 标准答案, 同时添加容错映射列表（在判分时扩展）
+    function addFill(qText, correctAnswer, explanation, synonyms = []) {
+        QUESTIONS.push({ type: "fill", text: qText, correct: correctAnswer, explanation: explanation, synonyms: synonyms });
+    }
+    
+    // 依据 第一单元知识点 生成题目 (共50道)
+    // 1-10 基础种子与结构
+    addChoice("绿色开花植物几乎都是从什么开始新生命的？", ["A. 根", "B. 种子", "C. 茎"], "B", "绿色开花植物大多从种子萌发开始新生命。");
+    addChoice("种子中起保护作用的结构是？", ["A. 胚芽", "B. 子叶", "C. 种皮"], "C", "种皮可以保护内部的胚。");
+    addChoice("胚是由哪几部分构成的？", ["A. 胚根、胚芽", "B. 胚根、胚芽和子叶", "C. 胚芽、子叶"], "B", "胚包括胚根、胚芽和子叶。");
+    addChoice("种子萌发时，最先长出的是？", ["A. 茎", "B. 叶", "C. 根"], "C", "种子萌发先长根，再长茎和叶。");
+    addFill("种子萌发需要适宜的温度、水分和______。", "空气", "种子萌发需要空气、水分和适宜的温度，不需要阳光和土壤。", ["氧气"]);
+    addChoice("植物的根总是向哪个方向生长？", ["A. 向上", "B. 向四面八方", "C. 向下"], "C", "根具有向地性，总是向下生长。");
+    addChoice("研究根的作用实验中，在试管水面上滴油的主要目的是？", ["A. 增加营养", "B. 防止水分蒸发", "C. 让根呼吸"], "B", "滴油可以防止水分蒸发，便于观察水位变化。");
+    addChoice("根的主要作用不包括以下哪一项？", ["A. 吸收水分和无机盐", "B. 固定植物", "C. 进行光合作用"], "C", "光合作用是叶的主要功能；根负责吸收和固定。");
+    addChoice("植物茎的作用是？", ["A. 吸收阳光", "B. 支撑植物和运输养料水分", "C. 繁殖后代"], "B", "茎具有支撑植物以及运输水分和养料的重要作用。");
+    addFill("胚根发育成植物的______，胚芽发育成茎和叶。", "根", "种子萌发时胚根向下长成根，胚芽向上长成茎和叶。", ["根系"]);
+    // 11-20 叶、花的结构
+    addChoice("凤仙花的叶在茎上交叉生长的好处是？", ["A. 美观", "B. 减少水分蒸发", "C. 接受更多阳光"], "C", "叶片交叉排列有利于充分接受阳光进行光合作用。");
+    addChoice("植物的叶片可以进行的生命活动是？", ["A. 光合作用和蒸腾作用", "B. 吸收水分", "C. 固定土壤"], "A", "叶通过光合作用制造养料，通过蒸腾作用散失水分。");
+    addChoice("一朵凤仙花的花由花萼、花瓣、雄蕊和雌蕊四部分组成，这样的花叫作？", ["A. 不完全花", "B. 完全花", "C. 单性花"], "B", "具有花萼、花瓣、雄蕊、雌蕊四部分的花是完全花。");
+    addChoice("雄蕊上的结构能产生花粉，雌蕊顶端有黏液，黏液的作用是？", ["A. 吸引昆虫", "B. 粘住花粉", "C. 散发香气"], "B", "黏液能粘住花粉，利于受精。");
+    addFill("受精后，雌蕊里的______可以发育成果实和种子。", "子房", "子房受精后发育成果实，胚珠发育成种子。", ["子房壁"]);
+    addChoice("解剖凤仙花的正确顺序是？", ["A. 花瓣→花萼→雄蕊→雌蕊", "B. 由外向内：花萼→花瓣→雄蕊→雌蕊", "C. 雌蕊→雄蕊→花瓣→花萼"], "B", "解剖应按由外到内顺序：花萼、花瓣、雄蕊、雌蕊。");
+    addChoice("果实由哪两部分构成？", ["A. 果皮和种子", "B. 果肉和种子", "C. 种皮和胚"], "A", "果实包括果皮和种子，果皮保护种子。");
+    addChoice("下列哪种传播方式对应“果实具有钩刺或美味多汁”？", ["A. 风力传播", "B. 动物传播", "C. 弹力传播"], "B", "动物传播常依靠钩刺粘附动物皮毛或美味吸引动物取食。");
+    addChoice("下列哪种植物种子的传播方式属于弹力传播？", ["A. 蒲公英", "B. 苍耳", "C. 凤仙花"], "C", "凤仙花果皮爆裂将种子弹出，属于弹力传播。");
+    addFill("绿色开花植物由根、茎、叶、花、果实和______六部分组成。", "种子", "完整的绿色开花植物包括六大器官：根、茎、叶、花、果实、种子。");
+    // 21-30 种子萌发细节 传播 基础实验
+    addChoice("种子萌发不需要下列哪个条件？", ["A. 土壤", "B. 适宜的温度", "C. 空气"], "A", "种子萌发需要温度、水分和空气，不需要土壤和阳光。");
+    addChoice("挑选凤仙花种子时，应该选择什么样的种子？", ["A. 干瘪的", "B. 饱满没有受过伤的", "C. 任意种子"], "B", "饱满无伤的种子储存营养丰富，更易萌发。");
+    addFill("植物的根除了吸收水分，还能吸收土壤中的______。", "无机盐", "根能从土壤中吸收水和无机盐（矿物质）。", ["矿物质","矿物盐"]);
+    addChoice("下列哪项属于水力传播种子的特征？", ["A. 果实轻，能漂浮", "B. 果实有刺", "C. 果皮爆裂"], "A", "水力传播的果实通常具有气囊或较轻可漂浮。");
+    addChoice("关于植物茎运输作用，下列说法正确的是？", ["A. 只运输水分", "B. 只运输养料", "C. 同时运输水分和养料"], "C", "茎中的导管运输水分，筛管运输养料。");
+    addChoice("在完全花中，能产生花粉的器官是？", ["A. 雌蕊", "B. 雄蕊", "C. 花瓣"], "B", "雄蕊花药里有花粉。");
+    addChoice("植物的种子具有什么作用？", ["A. 储存营养", "B. 繁衍后代", "C. 传播花粉"], "B", "种子是植物繁衍后代的主要结构。");
+    addFill("植物传播种子有多种方式，其中蒲公英种子有绒毛，借助______传播。", "风力", "蒲公英种子轻且有绒毛，适合风力传播。", ["风","空气流动"]);
+    addChoice("我们常吃的西瓜是由哪部分发育而来？", ["A. 子房", "B. 花萼", "C. 胚珠"], "A", "西瓜是果实，由雌蕊的子房发育而成。");
+    addChoice("子叶在种子萌发过程中的作用是？", ["A. 发育成叶", "B. 提供营养物质", "C. 保护胚"], "B", "子叶储存或转运营养供胚萌发。");
+    // 31-40 深入细节 + 完全花不完全花等
+    addFill("花中缺少花萼、花瓣、雄蕊或雌蕊其中一部分或几部分的花叫做______。", "不完全花", "不完全花缺少部分花的结构，如杨树花缺少花瓣和萼片。", ["不完全花"]);
+    addChoice("把种子种下去，总是根向下生长，这主要体现根的什么特性？", ["A. 向水性", "B. 向地性", "C. 向肥性"], "B", "受重力影响根向下生长叫向地性。");
+    addChoice("关于凤仙花的描述，错误的是？", ["A. 属于完全花", "B. 种子由子房发育而来", "C. 叶片互生无规律"], "C", "凤仙花叶片在茎上交叉生长，有利于光照。");
+    addFill("果实中的______能保护种子并帮助传播。", "果皮", "果皮具有保护种子和协助传播的作用。", ["果皮"]);
+    addChoice("解剖花的实验中，我们需要使用镊子和放大镜，正确的步骤是？", ["A. 随意解剖", "B. 从外向内依次撕下", "C. 只观察雄蕊"], "B", "科学解剖应从外向内观察各部分结构。");
+    addChoice("植物通过光合作用制造养料，需要的主要条件是？", ["A. 水分和土壤", "B. 阳光和二氧化碳", "C. 根和茎"], "B", "光合作用利用光能，将水和二氧化碳转化为有机物。");
+    addChoice("凤仙花种子的种脐无论怎样摆放，萌发时根总是？", ["A. 向上生长", "B. 水平生长", "C. 向下生长"], "C", "根的向地性不受种脐方向影响。");
+    addChoice("植物的哪种结构具有“吸收阳光和蒸腾水分”的作用？", ["A. 根", "B. 茎", "C. 叶"], "C", "叶片表皮气孔进行蒸腾作用，叶绿体进行光合作用。");
+    addFill("一朵花中，雌蕊顶端有黏液可以粘住______完成传粉。", "花粉", "雌蕊柱头的黏液可粘附雄蕊的花粉，促进受精。", ["花粉粒"]);
+    addChoice("下列哪种食物属于植物种子？", ["A. 土豆", "B. 花生米", "C. 胡萝卜"], "B", "花生是种子；土豆是块茎，胡萝卜是肉质根。");
+    // 41-50 综合 + 实验常识 + 细节延伸
+    addChoice("凤仙花的花传粉后，子房逐渐膨大形成？", ["A. 果实", "B. 胚", "C. 花萼"], "A", "受精后子房发育成果实。");
+    addFill("在研究根吸水实验时，在试管水面滴油并做记号，是为了方便观察______的变化。", "水量", "油层防止水分蒸发，通过水位变化可知根吸收水分。", ["水位","水分减少"]);
+    addChoice("植物的茎能运输水分和养料，这主要是靠茎内的？", ["A. 表皮细胞", "B. 导管和筛管", "C. 形成层"], "B", "导管运输水分和无机盐，筛管运输有机物。");
+    addChoice("关于绿色开花植物生命周期，正确的顺序是？", ["A. 种子→花→果实→幼苗", "B. 种子→幼苗→开花→结果", "C. 幼苗→种子→开花"], "B", "一般周期：种子萌发成幼苗，长大开花，最后结果结种子。");
+    addFill("种子萌发时提供营养的结构是______（双子叶植物如凤仙花）。", "子叶", "凤仙花是双子叶植物，子叶储存营养。", ["子叶"]);
+    addChoice("植物果实中种子的数量通常？", ["A. 只有一个", "B. 可能一个或多个", "C. 固定两个"], "B", "不同植物果实种子数量不同，如西瓜有很多种子。");
+    addChoice("能够帮助我们判断岩石与土壤不属于第一单元内容，但以下哪一个属于植物器官？", ["A. 气孔", "B. 雄蕊", "C. 叶绿体"], "B", "雄蕊是花的一部分，属于器官；气孔叶绿体是细胞结构。");
+    addChoice("“春种一粒粟，秋收万颗子”，主要体现植物的什么功能？", ["A. 生长", "B. 繁殖", "C. 蒸腾"], "B", "种子繁衍后代，体现繁殖功能。");
+    addFill("果皮具有保护和______种子的作用。", "传播", "果皮保护种子内部，帮助种子传播到远方。", ["散播","扩散"]);
+    addChoice("下列哪项不是植物茎的功能？", ["A. 支撑叶片", "B. 吸收水分", "C. 运输养料"], "B", "吸收水分是根的主要功能，茎运输水分及支撑。");
+    
+    // 确保最终50道题，上面已经逐步添加50条 (通过addChoice和addFill总计数50)
+    // 验证长度
+    console.log("题库生成数量:", QUESTIONS.length);
+    if(QUESTIONS.length !== 50) console.warn("题目数量不匹配，实际"+QUESTIONS.length);
+    
+    // ---------- 游戏核心逻辑 ----------
+    let currentQuestionIndex = 0;        // 0索引
+    let userAnswers = new Array(50).fill(null);   // 存储用户答案(原始文本或选项字母)
+    let answerStatus = new Array(50).fill(false); // 是否正确
+    let totalScore = 0;
+    let timerInterval = null;
+    let timeLeft = 20;
+    let answerLock = false;     // 当前题目是否已经作答（防止多次判分）
+    let gameActive = true;
+    
+    const gameplayDiv = document.getElementById("gameplayArea");
+    const resultDiv = document.getElementById("resultArea");
+    const scoreSpan = document.getElementById("scoreValue");
+    const currentIndexSpan = document.getElementById("currentIndex");
+    const timerValueSpan = document.getElementById("timerValue");
+    const timerBox = document.getElementById("timerBox");
+    const questionTextDiv = document.getElementById("questionText");
+    const dynamicArea = document.getElementById("dynamicInputArea");
+    const nextBtn = document.getElementById("nextBtn");
+    const totalQ = document.getElementById("totalCount");
+    totalQ.innerText = QUESTIONS.length;
+    
+    // 辅助刷新UI
+    function stopTimer() {
+        if(timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+    
+    function startTimer() {
+        if(timerInterval) stopTimer();
+        timeLeft = 20;
+        timerValueSpan.innerText = timeLeft;
+        timerBox.classList.remove("warning");
+        timerInterval = setInterval(() => {
+            if(!gameActive) return;
+            if(answerLock) return; // 已经作答等待下一题，倒计时不再扣分
+            if(timeLeft <= 1) {
+                // 倒计时结束，未作答自动判错
+                if(!answerLock) {
+                    // 记录错误答案并强制提交
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    handleTimeout();
+                }
+            } else {
+                timeLeft--;
+                timerValueSpan.innerText = timeLeft;
+                if(timeLeft <= 5) timerBox.classList.add("warning");
+                else timerBox.classList.remove("warning");
+            }
+        }, 1000);
+    }
+    
+    function handleTimeout() {
+        if(answerLock) return;
+        // 未作答，记录错误
+        const q = QUESTIONS[currentQuestionIndex];
+        let userVal = "";
+        if(q.type === "choice") {
+            // 无选项视为未选
+            userVal = "";
+        } else {
+            const inputElem = document.querySelector("#fillInput");
+            if(inputElem) userVal = inputElem.value.trim();
+            else userVal = "";
+        }
+        recordAnswerAndScore(userVal, true); // timeout强制记错
+        // 自动跳到下一题
+        moveToNextQuestion();
+    }
+    
+    function recordAnswerAndScore(userInput, isForced = false) {
+        if(answerLock && !isForced) return;
+        answerLock = true;
+        stopTimer();
+        const q = QUESTIONS[currentQuestionIndex];
+        let isCorrect = false;
+        let finalAnswerKey = "";
+        if(q.type === "choice") {
+            finalAnswerKey = userInput;
+            isCorrect = (userInput === q.correct);
+        } else {
+            // 填空题比较，标准化比对
+            let inputNorm = userInput.trim().toLowerCase();
+            let correctNorm = q.correct.trim().toLowerCase();
+            let synonymsNorm = (q.synonyms || []).map(s => s.trim().toLowerCase());
+            if(inputNorm === correctNorm || synonymsNorm.includes(inputNorm)) {
+                isCorrect = true;
+            } else {
+                // 极个别情况再宽松匹配，比如"无机盐" 与 "矿物质" 已有预置
+                isCorrect = false;
+            }
+        }
+        if(isCorrect) {
+            totalScore++;
+            answerStatus[currentQuestionIndex] = true;
+        } else {
+            answerStatus[currentQuestionIndex] = false;
+        }
+        // 存储用户答案用于回顾
+        userAnswers[currentQuestionIndex] = userInput || (q.type==="choice"?"未选择":"未填写");
+        // 更新界面总分
+        scoreSpan.innerText = totalScore;
+        // 如果游戏未结束，且未到最后，则启用next可用
+        if(!isForced) {
+            // 正常点下一题时已经调用，但避免重复, 无额外动作
+        }
+    }
+    
+    function moveToNextQuestion() {
+        if(!gameActive) return;
+        // 如果当前已经完成所有题目
+        if(currentQuestionIndex + 1 >= QUESTIONS.length) {
+            // 游戏结束 展示结果
+            finishGame();
+            return;
+        }
+        // 载入下一题
+        currentQuestionIndex++;
+        answerLock = false;
+        renderCurrentQuestion();
+        startTimer();
+    }
+    
+    function finishGame() {
+        gameActive = false;
+        stopTimer();
+        gameplayDiv.classList.add("hidden");
+        resultDiv.classList.remove("hidden");
+        document.getElementById("finalScoreSpan").innerText = `${totalScore} / ${QUESTIONS.length}`;
+        const reviewsContainer = document.getElementById("reviewsList");
+        reviewsContainer.innerHTML = "";
+        for(let i=0; i<QUESTIONS.length; i++) {
+            const q = QUESTIONS[i];
+            const userAns = userAnswers[i] !== null ? userAnswers[i] : (q.type==="choice"?"未作答":"未填写");
+            let correctDisplay = "";
+            if(q.type === "choice") {
+                const correctLetter = q.correct;
+                const correctOptionText = q.options.find(opt => opt.startsWith(correctLetter+". "));
+                correctDisplay = `正确答案: ${correctLetter}. ${correctOptionText ? correctOptionText.substring(3) : q.options[correctLetter.charCodeAt(0)-65]}`;
+            } else {
+                correctDisplay = `正确答案: ${q.correct}`;
+            }
+            const statusClass = answerStatus[i] ? "correct-badge" : "wrong-badge";
+            const statusText = answerStatus[i] ? "✓ 正确" : "✗ 错误";
+            const reviewDiv = document.createElement("div");
+            reviewDiv.className = "question-review";
+            reviewDiv.innerHTML = `
+                <div class="review-question-text">${i+1}. ${q.text}</div>
+                <div>📌 你的回答: ${userAns}</div>
+                <div>${correctDisplay}</div>
+                <div class="review-answer">💡 解析: ${q.explanation}</div>
+                <div style="margin-top:6px;"><span class="${statusClass}">${statusText}</span></div>
+            `;
+            reviewsContainer.appendChild(reviewDiv);
+        }
+    }
+    
+    function renderCurrentQuestion() {
+        const q = QUESTIONS[currentQuestionIndex];
+        questionTextDiv.innerText = `${currentQuestionIndex+1}. ${q.text}`;
+        currentIndexSpan.innerText = currentQuestionIndex+1;
+        // 清空动态区
+        dynamicArea.innerHTML = "";
+        if(q.type === "choice") {
+            const optionsDiv = document.createElement("div");
+            optionsDiv.className = "options-area";
+            q.options.forEach((opt, idx) => {
+                const letter = String.fromCharCode(65+idx); // A,B,C
+                const optClean = opt.startsWith(letter+". ") ? opt : `${letter}. ${opt}`;
+                const optionItem = document.createElement("div");
+                optionItem.className = "option-item";
+                const radio = document.createElement("input");
+                radio.type = "radio";
+                radio.name = "questionOption";
+                radio.value = letter;
+                radio.className = "option-radio";
+                radio.id = `opt_${letter}`;
+                const label = document.createElement("label");
+                label.htmlFor = `opt_${letter}`;
+                label.className = "option-label";
+                label.innerText = optClean;
+                optionItem.appendChild(radio);
+                optionItem.appendChild(label);
+                optionItem.addEventListener("click", (e) => {
+                    if(e.target.tagName !== 'INPUT') radio.checked = true;
+                    radio.checked = true;
+                });
+                optionsDiv.appendChild(optionItem);
+            });
+            dynamicArea.appendChild(optionsDiv);
+        } else {
+            const fillDiv = document.createElement("div");
+            fillDiv.className = "fill-area";
+            fillDiv.innerHTML = `
+                <label class="fill-label">✏️ 请在下方填写正确答案：</label>
+                <input type="text" id="fillInput" class="fill-input" placeholder="输入答案..." autocomplete="off">
+            `;
+            dynamicArea.appendChild(fillDiv);
+        }
+        // 重置next按钮文字
+        if(currentQuestionIndex+1 === QUESTIONS.length) {
+            nextBtn.innerText = "🏁 完成挑战 🏁";
+        } else {
+            nextBtn.innerText = "下一题 ▶";
+        }
+        answerLock = false;
+    }
+    
+    // 下一题点击逻辑
+    function onSubmitAnswer() {
+        if(!gameActive) return;
+        if(answerLock) {
+            // 防止重复判分
+            return;
+        }
+        const q = QUESTIONS[currentQuestionIndex];
+        let userValue = "";
+        if(q.type === "choice") {
+            const selectedRadio = document.querySelector('input[name="questionOption"]:checked');
+            if(!selectedRadio) {
+                alert("请选择一个选项！");
+                return;
+            }
+            userValue = selectedRadio.value;
+        } else {
+            const inputEl = document.getElementById("fillInput");
+            if(!inputEl) return;
+            userValue = inputEl.value.trim();
+            if(userValue === "") {
+                alert("请填写答案～");
+                return;
+            }
+        }
+        // 记录分数并判断
+        recordAnswerAndScore(userValue, false);
+        // 检查是否完成所有题目
+        if(currentQuestionIndex + 1 >= QUESTIONS.length) {
+            finishGame();
+        } else {
+            moveToNextQuestion();
+        }
+    }
+    
+    function restartGame() {
+        // 重置所有变量
+        currentQuestionIndex = 0;
+        userAnswers = new Array(50).fill(null);
+        answerStatus = new Array(50).fill(false);
+        totalScore = 0;
+        gameActive = true;
+        answerLock = false;
+        scoreSpan.innerText = "0";
+        stopTimer();
+        // 显示游戏界面
+        gameplayDiv.classList.remove("hidden");
+        resultDiv.classList.add("hidden");
+        renderCurrentQuestion();
+        startTimer();
+    }
+    
+    // 事件绑定
+    nextBtn.addEventListener("click", onSubmitAnswer);
+    document.getElementById("restartGameBtn").addEventListener("click", () => restartGame());
+    
+    // 初始化
+    renderCurrentQuestion();
+    startTimer();
+</script>
+</body>
+</html>
